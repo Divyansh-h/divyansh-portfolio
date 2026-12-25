@@ -1,0 +1,98 @@
+---
+import '../styles/global.css';
+import { profile, getFullName } from '../data/profile';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath: string;
+  ogType?: 'website' | 'profile' | 'article';
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>;
+}
+
+const {
+  title,
+  description,
+  canonicalPath,
+  ogType = 'website',
+  noindex = false,
+  jsonLd,
+} = Astro.props;
+
+const fullName = getFullName(profile);
+const canonicalUrl = new URL(canonicalPath, Astro.site).toString();
+const ogImageUrl = new URL('/og-image.png', Astro.site).toString();
+const ogImageAlt =
+  profile.roles.length > 0
+    ? `${fullName} — ${profile.roles.join(' & ')}`
+    : fullName;
+
+const now = new Date();
+const currentYear = now.getUTCFullYear();
+const lastUpdatedIso = now.toISOString().slice(0, 10);
+const lastUpdatedDisplay = new Intl.DateTimeFormat('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'UTC',
+}).format(now);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={fullName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    {
+      jsonLd && (
+        <script
+          is:inline
+          type="application/ld+json"
+          set:html={JSON.stringify(jsonLd)}
+        />
+      )
+    }
+  </head>
+  <body>
+    <div class="page">
+      <nav class="site-nav" aria-label="Site navigation">
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/#experience">Experience</a></li>
+          <li><a href="/#projects">Projects</a></li>
+          <li><a href="/#education">Education</a></li>
+        </ul>
+      </nav>
+      <hr />
+      <slot />
+      <hr />
+      <footer class="site-footer">
+        <p>&copy; {currentYear} {fullName}</p>
+        <p>
+          Last updated: <time datetime={lastUpdatedIso}>{lastUpdatedDisplay}</time>
+        </p>
+      </footer>
+    </div>
+  </body>
+</html>

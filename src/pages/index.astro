@@ -1,0 +1,195 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  profile,
+  getFullName,
+  getSortedExperience,
+  getKnowsAbout,
+} from '../data/profile';
+
+const fullName = getFullName(profile);
+const rolesText = profile.roles.join(' · ');
+const pageTitle =
+  profile.roles.length > 0
+    ? `${fullName} | ${profile.roles.join(' & ')}`
+    : fullName;
+const metaDescription = profile.intro
+  ? `${fullName}, ${profile.roles.join(' and ')}. ${profile.intro}`
+  : profile.roles.length > 0
+    ? `${fullName} is a ${profile.roles.join(' and ')}. Work experience, projects, and education.`
+    : `${fullName}. Work experience, projects, and education.`;
+const siteUrl = new URL('/', Astro.site).toString();
+const sortedExperience = getSortedExperience(profile.experience);
+const knowsAbout = getKnowsAbout(profile.projects);
+
+const sameAs = profile.links
+  .map((link) => link.href)
+  .filter((href) => !href.startsWith('mailto:'));
+
+const personEntity: Record<string, unknown> = {
+  '@type': 'Person',
+  '@id': `${siteUrl}#person`,
+  name: fullName,
+  alternateName: profile.firstName,
+  jobTitle: profile.roles,
+  url: siteUrl,
+};
+
+if (profile.intro) {
+  personEntity.description = profile.intro;
+}
+
+if (sameAs.length > 0) {
+  personEntity.sameAs = sameAs;
+}
+
+if (profile.education.length > 0) {
+  personEntity.alumniOf = profile.education.map((item) => ({
+    '@type': 'CollegeOrUniversity',
+    name: item.university,
+  }));
+}
+
+if (knowsAbout.length > 0) {
+  personEntity.knowsAbout = knowsAbout;
+}
+
+const jsonLd: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${siteUrl}#website`,
+      name: fullName,
+      url: siteUrl,
+      author: { '@id': `${siteUrl}#person` },
+    },
+    {
+      '@type': 'ProfilePage',
+      '@id': `${siteUrl}#profilepage`,
+      url: siteUrl,
+      name: pageTitle,
+      isPartOf: { '@id': `${siteUrl}#website` },
+      mainEntity: personEntity,
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={metaDescription}
+  canonicalPath="/"
+  ogType="profile"
+  jsonLd={jsonLd}
+>
+  <header>
+    <h1>{fullName}</h1>
+    {profile.roles.length > 0 && <p>{rolesText}</p>}
+    {profile.intro && <p>{profile.intro}</p>}
+    {
+      profile.links.length > 0 && (
+        <nav class="profile-links" aria-label="Links">
+          <ul>
+            {profile.links.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
+  </header>
+
+  <hr />
+
+  <main>
+    <section id="experience" aria-labelledby="experience-heading">
+      <h2 id="experience-heading">Work Experience</h2>
+      {
+        sortedExperience.length > 0 ? (
+          <ol class="experience-list">
+            {sortedExperience.map((job) => (
+              <li>
+                <article>
+                  <h3>
+                    {job.role} — {job.company}
+                  </h3>
+                  <p>
+                    <time datetime={job.startDate}>
+                      {job.startLabel ?? job.startDate}
+                    </time>
+                    {' – '}
+                    {job.endDate ? (
+                      <time datetime={job.endDate}>
+                        {job.endLabel ?? job.endDate}
+                      </time>
+                    ) : (
+                      <span>{job.endLabel ?? 'Present'}</span>
+                    )}
+                    {job.city ? ` · ${job.city}` : ''}
+                  </p>
+                  {job.highlights.length > 0 && (
+                    <ul>
+                      {job.highlights.map((item) => (
+                        <li>{item}</li>
+                      ))}
+                    </ul>
+                  )}
+                </article>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p>No work experience added yet.</p>
+        )
+      }
+    </section>
+
+    <section id="projects" aria-labelledby="projects-heading">
+      <h2 id="projects-heading">Projects</h2>
+      {
+        profile.projects.length > 0 ? (
+          <ul>
+            {profile.projects.map((project) => (
+              <li>
+                <article>
+                  <h3>
+                    <a href={`/projects/${project.slug}/`}>{project.name}</a>
+                  </h3>
+                  <p>{project.whatItDoes}</p>
+                </article>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>No projects added yet.</p>
+        )
+      }
+    </section>
+
+    <section id="education" aria-labelledby="education-heading">
+      <h2 id="education-heading">Education</h2>
+      {
+        profile.education.length > 0 ? (
+          <ul>
+            {profile.education.map((edu) => (
+              <li>
+                <h3>{edu.university}</h3>
+                <p>{edu.degree}</p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>No education added yet.</p>
+        )
+      }
+    </section>
+  </main>
+</BaseLayout>

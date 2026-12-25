@@ -1,0 +1,154 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { profile, getFullName, type Project } from '../../data/profile';
+
+export function getStaticPaths() {
+  return profile.projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const fullName = getFullName(profile);
+const canonicalPath = `/projects/${project.slug}/`;
+const homeUrl = new URL('/', Astro.site).toString();
+const pageUrl = new URL(canonicalPath, Astro.site).toString();
+const pageTitle = `${project.name} | ${fullName}`;
+const metaDescription = `${project.name} by ${fullName}: ${project.whatItDoes}`;
+
+const sameAsUrls = [project.githubUrl, project.liveUrl].filter(
+  (value): value is string => Boolean(value),
+);
+
+const creativeWork: Record<string, unknown> = {
+  '@type': 'CreativeWork',
+  '@id': `${pageUrl}#project`,
+  name: project.name,
+  description: project.whatItDoes,
+  url: pageUrl,
+  author: {
+    '@type': 'Person',
+    '@id': `${homeUrl}#person`,
+    name: fullName,
+    url: homeUrl,
+  },
+};
+
+if (project.techUsed.length > 0) {
+  creativeWork.keywords = project.techUsed;
+}
+
+if (project.githubUrl) {
+  creativeWork.codeRepository = project.githubUrl;
+}
+
+if (sameAsUrls.length > 0) {
+  creativeWork.sameAs = sameAsUrls;
+}
+
+const jsonLd: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    creativeWork,
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Home',
+          item: homeUrl,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: project.name,
+          item: pageUrl,
+        },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={metaDescription}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <header>
+    <nav aria-label="Back">
+      <a href="/">Back to home</a>
+    </nav>
+    <h1>{project.name}</h1>
+  </header>
+
+  <hr />
+
+  <main>
+    <section aria-labelledby="what-it-does">
+      <h2 id="what-it-does">What It Does</h2>
+      <p>{project.whatItDoes}</p>
+    </section>
+
+    <section aria-labelledby="what-i-built">
+      <h2 id="what-i-built">What I Built</h2>
+      <p>{project.whatIBuilt}</p>
+    </section>
+
+    {
+      project.techUsed.length > 0 && (
+        <section aria-labelledby="tech-used">
+          <h2 id="tech-used">Tech Used</h2>
+          <ul>
+            {project.techUsed.map((tech) => (
+              <li>{tech}</li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      project.result && (
+        <section aria-labelledby="result">
+          <h2 id="result">Result</h2>
+          <p>{project.result}</p>
+        </section>
+      )
+    }
+
+    {
+      (project.githubUrl || project.liveUrl) && (
+        <section aria-labelledby="project-links">
+          <h2 id="project-links">Links</h2>
+          <ul>
+            {project.githubUrl && (
+              <li>
+                <a href={project.githubUrl} rel="noopener noreferrer">
+                  GitHub
+                </a>
+              </li>
+            )}
+            {project.liveUrl && (
+              <li>
+                <a href={project.liveUrl} rel="noopener noreferrer">
+                  Live
+                </a>
+              </li>
+            )}
+          </ul>
+        </section>
+      )
+    }
+
+    <p><a href="/">Back to home</a></p>
+  </main>
+</BaseLayout>
