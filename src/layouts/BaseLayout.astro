@@ -84,13 +84,11 @@ const lastUpdatedDisplay = new Intl.DateTimeFormat('en-US', {
           <li><a href="/#education">Education</a></li>
         </ul>
       </nav>
-      <hr />
       <slot />
-      <hr />
       <footer class="site-footer">
         <p>&copy; {currentYear} {fullName}</p>
         <p>
-          Last updated: <time datetime={lastUpdatedIso}>{lastUpdatedDisplay}</time>
+          Last updated <time datetime={lastUpdatedIso}>{lastUpdatedDisplay}</time>
         </p>
       </footer>
     </div>

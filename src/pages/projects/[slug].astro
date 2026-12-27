@@ -83,14 +83,12 @@ const jsonLd: Record<string, unknown> = {
   ogType="article"
   jsonLd={jsonLd}
 >
-  <header>
+  <header class="project-header">
     <nav aria-label="Back">
-      <a href="/">Back to home</a>
+      <a class="back-link" href="/">Back to home</a>
     </nav>
     <h1>{project.name}</h1>
   </header>
-
-  <hr />
 
   <main>
     <section aria-labelledby="what-it-does">
@@ -107,7 +105,7 @@ const jsonLd: Record<string, unknown> = {
       project.techUsed.length > 0 && (
         <section aria-labelledby="tech-used">
           <h2 id="tech-used">Tech Used</h2>
-          <ul>
+          <ul class="tech-list">
             {project.techUsed.map((tech) => (
               <li>{tech}</li>
             ))}
@@ -129,7 +127,7 @@ const jsonLd: Record<string, unknown> = {
       (project.githubUrl || project.liveUrl) && (
         <section aria-labelledby="project-links">
           <h2 id="project-links">Links</h2>
-          <ul>
+          <ul class="project-external-links">
             {project.githubUrl && (
               <li>
                 <a href={project.githubUrl} rel="noopener noreferrer">
@@ -149,6 +147,6 @@ const jsonLd: Record<string, unknown> = {
       )
     }
 
-    <p><a href="/">Back to home</a></p>
+    <p class="back-footer"><a href="/">Back to home</a></p>
   </main>
 </BaseLayout>

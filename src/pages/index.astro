@@ -83,10 +83,10 @@ const jsonLd: Record<string, unknown> = {
   ogType="profile"
   jsonLd={jsonLd}
 >
-  <header>
+  <header class="site-header">
     <h1>{fullName}</h1>
-    {profile.roles.length > 0 && <p>{rolesText}</p>}
-    {profile.intro && <p>{profile.intro}</p>}
+    {profile.roles.length > 0 && <p class="roles">{rolesText}</p>}
+    {profile.intro && <p class="intro">{profile.intro}</p>}
     {
       profile.links.length > 0 && (
         <nav class="profile-links" aria-label="Links">
@@ -107,8 +107,6 @@ const jsonLd: Record<string, unknown> = {
     }
   </header>
 
-  <hr />
-
   <main>
     <section id="experience" aria-labelledby="experience-heading">
       <h2 id="experience-heading">Work Experience</h2>
@@ -117,37 +115,41 @@ const jsonLd: Record<string, unknown> = {
           <ol class="experience-list">
             {sortedExperience.map((job) => (
               <li>
-                <article>
-                  <h3>
-                    {job.role} — {job.company}
-                  </h3>
-                  <p>
-                    <time datetime={job.startDate}>
-                      {job.startLabel ?? job.startDate}
-                    </time>
-                    {' – '}
-                    {job.endDate ? (
-                      <time datetime={job.endDate}>
-                        {job.endLabel ?? job.endDate}
+                <article class="experience-item">
+                  <div class="experience-meta">
+                    <p class="experience-dates">
+                      <time datetime={job.startDate}>
+                        {job.startLabel ?? job.startDate}
                       </time>
-                    ) : (
-                      <span>{job.endLabel ?? 'Present'}</span>
+                      {' – '}
+                      {job.endDate ? (
+                        <time datetime={job.endDate}>
+                          {job.endLabel ?? job.endDate}
+                        </time>
+                      ) : (
+                        <span>{job.endLabel ?? 'Present'}</span>
+                      )}
+                    </p>
+                    {job.city && <p class="experience-city">{job.city}</p>}
+                  </div>
+                  <div class="experience-body">
+                    <h3>
+                      {job.role} — {job.company}
+                    </h3>
+                    {job.highlights.length > 0 && (
+                      <ul>
+                        {job.highlights.map((item) => (
+                          <li>{item}</li>
+                        ))}
+                      </ul>
                     )}
-                    {job.city ? ` · ${job.city}` : ''}
-                  </p>
-                  {job.highlights.length > 0 && (
-                    <ul>
-                      {job.highlights.map((item) => (
-                        <li>{item}</li>
-                      ))}
-                    </ul>
-                  )}
+                  </div>
                 </article>
               </li>
             ))}
           </ol>
         ) : (
-          <p>No work experience added yet.</p>
+          <p class="empty-note">No work experience added yet.</p>
         )
       }
     </section>
@@ -156,7 +158,7 @@ const jsonLd: Record<string, unknown> = {
       <h2 id="projects-heading">Projects</h2>
       {
         profile.projects.length > 0 ? (
-          <ul>
+          <ul class="project-list">
             {profile.projects.map((project) => (
               <li>
                 <article>
@@ -169,7 +171,7 @@ const jsonLd: Record<string, unknown> = {
             ))}
           </ul>
         ) : (
-          <p>No projects added yet.</p>
+          <p class="empty-note">No projects added yet.</p>
         )
       }
     </section>
@@ -178,7 +180,7 @@ const jsonLd: Record<string, unknown> = {
       <h2 id="education-heading">Education</h2>
       {
         profile.education.length > 0 ? (
-          <ul>
+          <ul class="education-list">
             {profile.education.map((edu) => (
               <li>
                 <h3>{edu.university}</h3>
@@ -187,7 +189,7 @@ const jsonLd: Record<string, unknown> = {
             ))}
           </ul>
         ) : (
-          <p>No education added yet.</p>
+          <p class="empty-note">No education added yet.</p>
         )
       }
     </section>
