@@ -27,5 +27,13 @@ try {
 export default defineConfig({
   site: siteUrl,
   output: 'static',
-  integrations: [sitemap()],
+  build: {
+    inlineStylesheets: 'always',
+  },
+  integrations: [
+    sitemap({
+      lastmod: new Date(),
+      filter: (page) => !page.endsWith('/404') && !page.endsWith('/404/'),
+    }),
+  ],
 });

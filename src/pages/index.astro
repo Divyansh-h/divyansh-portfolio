@@ -21,10 +21,13 @@ const metaDescription = profile.intro
 const siteUrl = new URL('/', Astro.site).toString();
 const sortedExperience = getSortedExperience(profile.experience);
 const knowsAbout = getKnowsAbout(profile.projects);
+const dateModified = new Date().toISOString().slice(0, 10);
 
 const sameAs = profile.links
   .map((link) => link.href)
   .filter((href) => !href.startsWith('mailto:'));
+const emailLink = profile.links.find((link) => link.href.startsWith('mailto:'));
+const currentRole = sortedExperience.find((job) => !job.endDate);
 
 const personEntity: Record<string, unknown> = {
   '@type': 'Person',
@@ -33,14 +36,26 @@ const personEntity: Record<string, unknown> = {
   alternateName: profile.firstName,
   jobTitle: profile.roles,
   url: siteUrl,
+  mainEntityOfPage: { '@id': `${siteUrl}#profilepage` },
 };
 
 if (profile.intro) {
   personEntity.description = profile.intro;
 }
 
+if (emailLink) {
+  personEntity.email = emailLink.href.slice('mailto:'.length);
+}
+
 if (sameAs.length > 0) {
   personEntity.sameAs = sameAs;
+}
+
+if (currentRole) {
+  personEntity.worksFor = {
+    '@type': 'Organization',
+    name: currentRole.company,
+  };
 }
 
 if (profile.education.length > 0) {
@@ -48,31 +63,63 @@ if (profile.education.length > 0) {
     '@type': 'CollegeOrUniversity',
     name: item.university,
   }));
+  const credentials = profile.education
+    .filter((item) => Boolean(item.degree))
+    .map((item) => ({
+      '@type': 'EducationalOccupationalCredential',
+      credentialCategory: 'degree',
+      name: item.degree,
+    }));
+  if (credentials.length > 0) {
+    personEntity.hasCredential = credentials;
+  }
 }
 
 if (knowsAbout.length > 0) {
   personEntity.knowsAbout = knowsAbout;
 }
 
+const graph: Record<string, unknown>[] = [
+  {
+    '@type': 'WebSite',
+    '@id': `${siteUrl}#website`,
+    name: fullName,
+    description: metaDescription,
+    url: siteUrl,
+    inLanguage: 'en',
+    author: { '@id': `${siteUrl}#person` },
+    publisher: { '@id': `${siteUrl}#person` },
+  },
+  {
+    '@type': 'ProfilePage',
+    '@id': `${siteUrl}#profilepage`,
+    url: siteUrl,
+    name: pageTitle,
+    description: metaDescription,
+    inLanguage: 'en',
+    dateModified,
+    isPartOf: { '@id': `${siteUrl}#website` },
+    mainEntity: personEntity,
+  },
+];
+
+if (profile.projects.length > 0) {
+  graph.push({
+    '@type': 'ItemList',
+    '@id': `${siteUrl}#projects`,
+    name: 'Projects',
+    itemListElement: profile.projects.map((project, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: project.name,
+      url: new URL(`/projects/${project.slug}/`, Astro.site).toString(),
+    })),
+  });
+}
+
 const jsonLd: Record<string, unknown> = {
   '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'WebSite',
-      '@id': `${siteUrl}#website`,
-      name: fullName,
-      url: siteUrl,
-      author: { '@id': `${siteUrl}#person` },
-    },
-    {
-      '@type': 'ProfilePage',
-      '@id': `${siteUrl}#profilepage`,
-      url: siteUrl,
-      name: pageTitle,
-      isPartOf: { '@id': `${siteUrl}#website` },
-      mainEntity: personEntity,
-    },
-  ],
+  '@graph': graph,
 };
 ---
 
@@ -95,7 +142,7 @@ const jsonLd: Record<string, unknown> = {
               <li>
                 <a
                   href={link.href}
-                  rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  rel={link.href.startsWith('http') ? 'me noopener noreferrer' : undefined}
                 >
                   {link.label}
                 </a>

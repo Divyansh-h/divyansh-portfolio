@@ -20,6 +20,7 @@ const homeUrl = new URL('/', Astro.site).toString();
 const pageUrl = new URL(canonicalPath, Astro.site).toString();
 const pageTitle = `${project.name} | ${fullName}`;
 const metaDescription = `${project.name} by ${fullName}: ${project.whatItDoes}`;
+const backLabel = `Back to ${fullName}`;
 
 const sameAsUrls = [project.githubUrl, project.liveUrl].filter(
   (value): value is string => Boolean(value),
@@ -31,12 +32,16 @@ const creativeWork: Record<string, unknown> = {
   name: project.name,
   description: project.whatItDoes,
   url: pageUrl,
+  inLanguage: 'en',
+  mainEntityOfPage: pageUrl,
+  isPartOf: { '@id': `${homeUrl}#website` },
   author: {
     '@type': 'Person',
     '@id': `${homeUrl}#person`,
     name: fullName,
     url: homeUrl,
   },
+  creator: { '@id': `${homeUrl}#person` },
 };
 
 if (project.techUsed.length > 0) {
@@ -85,7 +90,7 @@ const jsonLd: Record<string, unknown> = {
 >
   <header class="project-header">
     <nav aria-label="Back">
-      <a class="back-link" href="/">Back to home</a>
+      <a class="back-link" href="/">{backLabel}</a>
     </nav>
     <h1>{project.name}</h1>
   </header>
@@ -147,6 +152,6 @@ const jsonLd: Record<string, unknown> = {
       )
     }
 
-    <p class="back-footer"><a href="/">Back to home</a></p>
+    <p class="back-footer"><a href="/">{backLabel}</a></p>
   </main>
 </BaseLayout>
